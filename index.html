@@ -71,26 +71,29 @@ body,.card,.settings,.opt,.opts button,.ghost{transition:background-color .35s,c
 </header>
 
 <style>
-.settings{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:12px 22px;margin-bottom:14px}
+.settings{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;display:grid;grid-template-columns:7.5em minmax(0,1fr);align-items:center;gap:10px 20px;margin-bottom:14px}
 .settings[hidden]{display:none}
-.lbl{font-size:13px;color:var(--mute);margin-bottom:5px;font-weight:600}
-.opts{display:flex;flex-wrap:wrap;gap:6px}
-.opts button{border:1px solid var(--line);background:var(--chip);border-radius:999px;padding:7px 13px;min-height:38px;font-size:14px;font-weight:600;transition:background .12s,color .12s,border-color .12s}
+.lbl{font-size:14px;color:var(--mute);font-weight:600}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;width:100%;max-width:500px}
+.opts.fn{grid-template-columns:repeat(6,minmax(0,1fr))}
+.opts button{border:1px solid var(--line);background:var(--chip);border-radius:999px;padding:7px 8px;min-height:38px;font-size:14px;font-weight:600;white-space:nowrap;transition:background .12s,color .12s,border-color .12s}
 .opts button.on{background:var(--blue);border-color:var(--blue);color:var(--onblue)}
-.opts.fn button{font-family:var(--math);font-style:italic;font-weight:400;font-size:16px;min-width:50px}
+.opts.multi button:not(.on){background:transparent;border:1.5px dashed var(--mute);color:var(--mute)}
+.opts.fn button{font-family:var(--math);font-style:italic;font-weight:400;font-size:16px}
 .opts.shake{animation:shake .3s}
+@media(max-width:600px){.settings{grid-template-columns:minmax(0,1fr);gap:4px;padding:14px}.lbl{margin-top:8px}.lbl:first-child{margin-top:0}.opts button{font-size:13px;padding:7px 4px}}
 .note{grid-column:1/-1;font-size:13px;color:var(--mute);margin:0}
 </style>
 <section class="settings" id="settings">
-  <div><div class="lbl">Mode</div><div class="opts" data-key="mode" data-one><button data-v="practice">Practice</button><button data-v="game">60-second game</button></div></div>
-  <div><div class="lbl">Answer mode</div><div class="opts" data-key="answer" data-one><button data-v="mc">Multiple choice</button><button data-v="type">Type it</button></div></div>
-  <div><div class="lbl">Display</div><div class="opts" data-key="display" data-one><button data-v="circle">Unit circle + question</button><button data-v="plain">Question only</button></div></div>
-  <div><div class="lbl">Units</div><div class="opts" data-key="units"><button data-v="deg">Degrees</button><button data-v="rad">Radians</button></div></div>
-  <div><div class="lbl">Angle sign</div><div class="opts" data-key="signs"><button data-v="pos">Positive</button><button data-v="neg">Negative</button></div></div>
-  <div><div class="lbl">Angles</div><div class="opts" data-key="range" data-one><button data-v="full">Full circle (0 to 360°)</button><button data-v="q1">0 to 90° only</button></div></div>
-  <div><div class="lbl">Stats</div><div class="opts" data-key="stats" data-one><button data-v="on">On</button><button data-v="off">Off</button></div></div>
-  <div><div class="lbl">Functions</div><div class="opts fn" data-key="funcs"><button data-v="sin">sin</button><button data-v="cos">cos</button><button data-v="tan">tan</button><button data-v="csc">csc</button><button data-v="sec">sec</button><button data-v="cot">cot</button></div></div>
-  <p class="note">Missed questions come back more often. Settings are remembered on this device.</p>
+  <div class="lbl">Mode</div><div class="opts" data-key="mode" data-one><button data-v="practice">Practice</button><button data-v="game">60-second game</button></div>
+  <div class="lbl">Answer mode</div><div class="opts" data-key="answer" data-one><button data-v="mc">Multiple choice</button><button data-v="type">Type it</button></div>
+  <div class="lbl">Display</div><div class="opts" data-key="display" data-one><button data-v="circle">Unit circle + question</button><button data-v="plain">Question only</button></div>
+  <div class="lbl">Units</div><div class="opts multi" data-key="units"><button data-v="deg">Degrees</button><button data-v="rad">Radians</button></div>
+  <div class="lbl">Angle sign</div><div class="opts multi" data-key="signs"><button data-v="pos">Positive</button><button data-v="neg">Negative</button></div>
+  <div class="lbl">Angles</div><div class="opts" data-key="range" data-one><button data-v="full">Full circle (0 to 360°)</button><button data-v="q1">0 to 90° only</button></div>
+  <div class="lbl">Functions</div><div class="opts multi fn" data-key="funcs"><button data-v="sin">sin</button><button data-v="cos">cos</button><button data-v="tan">tan</button><button data-v="csc">csc</button><button data-v="sec">sec</button><button data-v="cot">cot</button></div>
+  <div class="lbl">Stats</div><div class="opts" data-key="stats" data-one><button data-v="on">On</button><button data-v="off">Off</button></div>
+  <p class="note">Dotted chips can be combined: pick one or both. Missed questions come back more often, and settings are remembered on this device.</p>
 </section>
 
 <style>
