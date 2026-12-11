@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TJ Gateway Practice</title>
+<meta name="claude:search" content="An endless drill for memorizing exact trig values on the unit circle. Pick degrees or radians, positive or negative angles, and any of sin, cos, tan, csc, sec and cot, then answer from a grid of every possible value or by typing with a Desmos-style math keyboard. Shows the angle on a unit circle sketch on graph paper.">
+<meta name="author" content="Shaan Shanmugam">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+/* VOICE: quick, focused, like a math flashcard you flip a hundred times
+   IDEA: a sheet of graph paper with a unit circle sketched in ink
+   PICTURE: the unit circle with the angle swept and shaded, question set large in math type
+   COLOUR and TYPE: white grid paper, ink blue, red pencil for misses, green for hits; Figtree + STIX Two
+   LAYOUT: settings strip, one centered card, answer controls under the question */
+:root{color-scheme:light dark;--bg:light-dark(#fbfbf8,#101318);--grid:light-dark(#e6ebf3,#1a1f28);--card:light-dark(#ffffff,#171b22);--ink:light-dark(#141821,#e9ecf2);--mute:light-dark(#646b78,#98a0ad);--line:light-dark(#dfe3ea,#2a303b);--blue:light-dark(#1d3fb8,#86a2ff);--onblue:light-dark(#fff,#0d1220);--soft:light-dark(#e8edfc,#1f2840);--red:light-dark(#d23a22,#ff7d66);--redsoft:light-dark(#fdebe7,#3a1f1a);--green:light-dark(#178a4a,#5ad08f);--greensoft:light-dark(#e3f5ea,#163323);--chip:light-dark(#f1f3f7,#222731);--math:"STIX Two Text","Cambria Math","Times New Roman",serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip;background:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px;min-height:100vh}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.wrap{max-width:900px;margin:0 auto;padding:18px max(4vw,14px) 28px}
+.mfrac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 .1em;font-size:.86em}
+.mfrac>span{display:block;padding:0 .18em;line-height:1.12;white-space:nowrap}
+.mfrac>span:last-child{border-top:.075em solid currentColor}
+.msqrt{display:inline-flex;align-items:flex-start;white-space:nowrap}
+.msqrt .rad{line-height:1.05;margin-right:-.04em}
+.msqrt .rb{border-top:.075em solid currentColor;padding:0 .1em;margin-top:.1em;line-height:1}
+.undef{font-family:Figtree,sans-serif;font-style:normal;font-size:.62em;font-weight:600}
+@keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<style>
+header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+h1{font-size:34px;line-height:1.05;margin:0;font-weight:800;letter-spacing:-.01em}
+.ghost{margin-left:auto;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 14px;min-height:40px;font-weight:600;font-size:14px}
+</style>
+<header>
+  <h1>TJ Gateway Practice</h1>
+  <button class="ghost" id="toggleSet" aria-expanded="true">Settings</button>
+</header>
+
+<style>
+.settings{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:12px 22px;margin-bottom:14px}
+.settings[hidden]{display:none}
+.lbl{font-size:13px;color:var(--mute);margin-bottom:5px;font-weight:600}
+.opts{display:flex;flex-wrap:wrap;gap:6px}
+.opts button{border:1px solid var(--line);background:var(--chip);border-radius:999px;padding:7px 13px;min-height:38px;font-size:14px;font-weight:600;transition:background .12s,color .12s,border-color .12s}
+.opts button.on{background:var(--blue);border-color:var(--blue);color:var(--onblue)}
+.opts.fn button{font-family:var(--math);font-style:italic;font-weight:400;font-size:16px;min-width:50px}
+.opts.shake{animation:shake .3s}
+.note{grid-column:1/-1;font-size:13px;color:var(--mute);margin:0}
+</style>
+<section class="settings" id="settings">
+  <div><div class="lbl">Answer mode</div><div class="opts" data-key="answer" data-one><button data-v="mc">Multiple choice</button><button data-v="type">Type it</button></div></div>
+  <div><div class="lbl">Display</div><div class="opts" data-key="display" data-one><button data-v="circle">Unit circle + question</button><button data-v="plain">Question only</button></div></div>
+  <div><div class="lbl">Units</div><div class="opts" data-key="units"><button data-v="deg">Degrees</button><button data-v="rad">Radians</button></div></div>
+  <div><div class="lbl">Angle sign</div><div class="opts" data-key="signs"><button data-v="pos">Positive</button><button data-v="neg">Negative</button></div></div>
+  <div><div class="lbl">Angles</div><div class="opts" data-key="range" data-one><button data-v="full">Full circle (0 to 360°)</button><button data-v="q1">0 to 90° only</button></div></div>
+  <div><div class="lbl">Functions</div><div class="opts fn" data-key="funcs"><button data-v="sin">sin</button><button data-v="cos">cos</button><button data-v="tan">tan</button><button data-v="csc">csc</button><button data-v="sec">sec</button><button data-v="cot">cot</button></div></div>
+  <p class="note">Missed questions come back more often. Settings are remembered on this device.</p>
+</section>
+
+<style>
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:clamp(14px,3vw,28px);box-shadow:0 1px 0 var(--line),0 10px 30px -18px rgba(20,30,60,.25)}
+.stage{display:grid;justify-items:center;gap:6px}
+.uc{width:min(100%,340px);height:auto;display:block}
+.uc .axis{stroke:var(--mute);stroke-width:1;opacity:.55}
+.uc .ring{fill:none;stroke:var(--ink);stroke-width:1.6}
+.uc .sector{fill:var(--blue);opacity:.14}
+.uc .arc{fill:none;stroke:var(--blue);stroke-width:2}
+.uc .ahp{fill:var(--blue)}
+.uc .tick{fill:var(--mute);opacity:.7}
+.uc .ray{stroke:var(--blue);stroke-width:2.6;stroke-linecap:round}
+.uc .pt{fill:var(--blue);stroke:var(--card);stroke-width:2}
+.uc .lab{fill:var(--blue);font:italic 600 17px var(--math)}
+.question{font-family:var(--math);font-size:clamp(40px,8vw,58px);line-height:1.2;min-height:1.6em;display:flex;align-items:center;justify-content:center;white-space:nowrap}
+.question .fn{font-style:italic;margin-right:.04em}
+.question .par{font-size:1.15em;font-weight:300;color:var(--mute)}
+.question .par.big{font-size:1.6em;transform:scaleX(.8)}
+.eq{color:var(--mute);margin:0 .25em}
+</style>
+<main class="card">
+  <div class="stage">
+    <div id="circle"></div>
+    <div class="question" id="question" aria-live="polite"></div>
+  </div>
+
+<style>
+.answer{margin-top:14px}
+.mc{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:6px}
+.opt{border:1.5px solid var(--line);background:var(--card);border-radius:10px;min-height:64px;padding:4px 2px;font-family:var(--math);font-size:22px;display:flex;align-items:center;justify-content:center;transition:border-color .1s,background .1s}
+.opt:hover{border-color:var(--blue)}
+.opt .undef{font-size:12px}
+.opt.right{border-color:var(--green);background:var(--greensoft)}
+.opt.wrong{border-color:var(--red);background:var(--redsoft)}
+.opt[disabled]{cursor:default}
+.opt.dim{opacity:.45}
+.ed{border:1.5px solid var(--blue);border-radius:14px;min-height:84px;padding:10px 16px;font-family:var(--math);font-size:34px;display:flex;align-items:center;justify-content:center;background:var(--soft);flex-wrap:wrap}
+.ed.ok{border-color:var(--green);background:var(--greensoft)}
+.ed.bad{border-color:var(--red);background:var(--redsoft)}
+.ed.shake{animation:shake .3s}
+.ed .ch.v{font-style:italic}
+.ed .op{margin:0 .12em}
+.ed .ph{display:inline-block;width:.55em;height:.85em;border:1.5px dashed var(--mute);opacity:.55;vertical-align:middle;margin:0 .05em}
+.ed .hint{font:15px Figtree,sans-serif;color:var(--mute)}
+.caret{display:inline-block;width:0;height:1.05em;border-left:2px solid var(--blue);margin:0 -1px;vertical-align:middle;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.pad{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;margin-top:10px}
+.pad button{border:1px solid var(--line);background:var(--chip);border-radius:10px;min-height:48px;font-size:20px;font-family:var(--math);user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.pad button:active{background:var(--soft)}
+.pad .w{font:600 15px Figtree,sans-serif}
+.pad .go{background:var(--blue);color:var(--onblue);border-color:var(--blue);grid-column:span 2;font:700 16px Figtree,sans-serif}
+.pad .u{grid-column:span 2}
+.feedback{min-height:54px;margin-top:14px;display:flex;align-items:center;justify-content:center;gap:10px 14px;flex-wrap:wrap;text-align:center;font-size:17px}
+.feedback .m{font-family:var(--math);font-size:24px}
+.yes{color:var(--green);font-weight:800}
+.no{color:var(--red);font-weight:800}
+.msg{color:var(--mute);font-size:14px}
+.next{border:0;background:var(--blue);color:var(--onblue);border-radius:10px;padding:9px 16px;min-height:42px;font-weight:700}
+@media(max-width:640px){.mc{grid-template-columns:repeat(5,minmax(0,1fr))}.opt{min-height:56px;font-size:21px}.ed{font-size:30px}}
+</style>
+  <div class="answer" id="answer"></div>
+  <div class="feedback" id="feedback"></div>
+</main>
+
+<style>
+.keys{margin:14px 4px 0;font-size:14px;color:var(--mute);text-align:center}
+.keys kbd{font:600 12px Figtree,sans-serif;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:1px 6px;background:var(--card);color:var(--ink)}
+.sig{margin:28px 0 0;text-align:right;font-size:10px;color:var(--mute);opacity:.28;letter-spacing:.02em}
+</style>
+<p class="keys" id="keys"></p>
+<p class="sig">Shaan Shanmugam</p>
+</div>
+
+<script>
+{
+const FUNCS=['sin','cos','tan','csc','sec','cot'];
+const MINUS='−';
+const $=id=>document.getElementById(id);
+const frac=(a,b)=>`<span class="mfrac"><span>${a}</span><span>${b}</span></span>`;
+const sq=x=>`<span class="msqrt"><span class="rad">√</span><span class="rb">${x}</span></span>`;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function load(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch(e){return d}}
+function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+
+/* ---------- every exact value a trig function can give at these angles ---------- */
+const POS=[
+ {k:'1/2',v:1/2,html:frac('1','2')},
+ {k:'1/r3',v:1/Math.sqrt(3),html:frac('1',sq('3'))},
+ {k:'1/r2',v:1/Math.SQRT2,html:frac('1',sq('2'))},
+ {k:'r3/2',v:Math.sqrt(3)/2,html:frac(sq('3'),'2')},
+ {k:'1',v:1,html:'1'},
+ {k:'2/r3',v:2/Math.sqrt(3),html:frac('2',sq('3'))},
+ {k:'r2',v:Math.SQRT2,html:sq('2')},
+ {k:'r3',v:Math.sqrt(3),html:sq('3')},
+ {k:'2',v:2,html:'2'}];
+const ZERO={k:'0',v:0,html:'0'};
+const UNDEF={k:'undef',v:null,html:'<span class="undef">undefined</span>'};
+const NEG=POS.map(o=>({k:'-'+o.k,v:-o.v,html:MINUS+o.html}));
+/* grid order: 0 then positives by size, undefined then negatives by size */
+const GRID=[ZERO,...POS,UNDEF,...NEG];
+const NUMS=GRID.filter(o=>o.v!==null);
+function snap(v){if(v===null)return UNDEF;let b=ZERO,bd=1e9;for(const o of NUMS){const d=Math.abs(o.v-v);if(d<bd){bd=d;b=o}}return b}
+function trig(fn,deg){const r=deg*Math.PI/180,z=x=>Math.abs(x)<1e-9?0:x,s=z(Math.sin(r)),c=z(Math.cos(r));
+ return {sin:s,cos:c,tan:c===0?null:s/c,cot:s===0?null:c/s,sec:c===0?null:1/c,csc:s===0?null:1/s}[fn]}
+
+/* ---------- settings ---------- */
+const DEF={answer:'mc',display:'circle',units:{deg:true,rad:true},signs:{pos:true,neg:false},range:'full',funcs:{sin:true,cos:true,tan:true,csc:false,sec:false,cot:false}};
+const ld=load('trigdrill.settings',{});
+const S={...DEF,...ld,units:{...DEF.units,...(ld.units||{})},signs:{...DEF.signs,...(ld.signs||{})},funcs:{...DEF.funcs,...(ld.funcs||{})}};
+const W={};
+let q=null,phase='ask',lastKey='';
+
+function syncSettings(){
+ document.querySelectorAll('.opts').forEach(g=>{const key=g.dataset.key;g.querySelectorAll('button').forEach(b=>{const on=g.hasAttribute('data-one')?S[key]===b.dataset.v:!!S[key][b.dataset.v];b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)})});
+ $('keys').innerHTML=S.answer==='mc'
+  ?'Click the value. <kbd>Enter</kbd> or <kbd>Space</kbd> for the next question.'
+  :'Type <kbd>sqrt</kbd> for √, <kbd>/</kbd> for a fraction, <kbd>→</kbd> or <kbd>Space</kbd> to step out, <kbd>u</kbd> for undefined, <kbd>Enter</kbd> to check and again for the next one, <kbd>Esc</kbd> to clear.';
+}
+document.querySelectorAll('.opts').forEach(g=>g.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;const key=g.dataset.key,v=b.dataset.v;b.blur();
+ if(g.hasAttribute('data-one')){if(S[key]===v)return;S[key]=v}
+ else{const o=S[key];if(o[v]&&Object.values(o).filter(Boolean).length===1){g.classList.remove('shake');void g.offsetWidth;g.classList.add('shake');return}o[v]=!o[v]}
+ save('trigdrill.settings',S);syncSettings();newQuestion();
+}));
+const setOpen=load('trigdrill.setOpen',true);
+$('settings').hidden=!setOpen;$('toggleSet').setAttribute('aria-expanded',setOpen);
+$('toggleSet').addEventListener('click',e=>{const s=$('settings');s.hidden=!s.hidden;e.currentTarget.setAttribute('aria-expanded',!s.hidden);save('trigdrill.setOpen',!s.hidden);e.currentTarget.blur()});
+
+/* ---------- questions ---------- */
+function degList(){const s=new Set();for(let d=0;d<=360;d+=30)s.add(d);for(let d=0;d<=360;d+=45)s.add(d);const a=[...s].sort((x,y)=>x-y);return S.range==='q1'?a.filter(d=>d<=90):a}
+function buildPool(){const p=[],ds=degList();
+ for(const fn of FUNCS)if(S.funcs[fn])for(const u of ['deg','rad'])if(S.units[u]){
+  if(S.signs.pos)for(const d of ds)p.push({fn,u,d});
+  if(S.signs.neg)for(const d of ds)if(d>0)p.push({fn,u,d:-d})}
+ return p}
+const keyOf=p=>p.fn+'|'+p.u+'|'+p.d;
+const gcd=(a,b)=>b?gcd(b,a%b):a;
+function angle(d,u){const n=d<0?MINUS:'',a=Math.abs(d);
+ if(u==='deg')return {html:n+a+'°',txt:n+a+'°',big:false};
+ if(a===0)return {html:'0',txt:'0',big:false};
+ const g=gcd(a,180),nu=a/g,de=180/g,top=(nu===1?'':nu)+'π';
+ return {html:n+(de===1?top:frac(top,de)),txt:n+top+(de===1?'':'/'+de),big:de!==1}}
+
+function newQuestion(){
+ const pool=buildPool(),cand=pool.length>1?pool.filter(p=>keyOf(p)!==lastKey):pool;
+ let tot=0;for(const p of cand)tot+=W[keyOf(p)]||1;
+ let r=Math.random()*tot,pick=cand[cand.length-1];
+ for(const p of cand){r-=W[keyOf(p)]||1;if(r<=0){pick=p;break}}
+ q={...pick,key:keyOf(pick),ans:snap(trig(pick.fn,pick.d)),ang:angle(pick.d,pick.u)};
+ lastKey=q.key;phase='ask';
+ $('circle').innerHTML=S.display==='circle'?circle(q.d,q.ang.txt):'';
+ $('question').innerHTML=qHTML();
+ $('feedback').innerHTML='';
+ if(S.answer==='mc')renderMC();else renderTyped();
+}
+const qHTML=()=>{const b=q.ang.big?' big':'';return `<span class="fn">${q.fn}</span><span class="par${b}">(</span>${q.ang.html}<span class="par${b}">)</span>`};
+
+/* ---------- unit circle ---------- */
+function circle(deg,label){
+ const cx=170,cy=140,r=100,P=(a,rr)=>[cx+rr*Math.cos(a*Math.PI/180),cy-rr*Math.sin(a*Math.PI/180)],f=n=>n.toFixed(2),ad=Math.abs(deg);
+ let s=`<svg class="uc" viewBox="0 0 340 280" role="img" aria-label="Unit circle showing an angle of ${esc(label)}"><defs><marker id="ah" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ahp"/></marker></defs>`;
+ s+=`<line class="axis" x1="${cx-r-22}" y1="${cy}" x2="${cx+r+22}" y2="${cy}"/><line class="axis" x1="${cx}" y1="${cy-r-22}" x2="${cx}" y2="${cy+r+22}"/>`;
+ if(ad>=360)s+=`<circle class="sector" cx="${cx}" cy="${cy}" r="${r}"/>`;
+ else if(ad>0){const [x,y]=P(deg,r);s+=`<path class="sector" d="M${cx} ${cy}L${cx+r} ${cy}A${r} ${r} 0 ${ad>180?1:0} ${deg>0?0:1} ${f(x)} ${f(y)}Z"/>`}
+ s+=`<circle class="ring" cx="${cx}" cy="${cy}" r="${r}"/>`;
+ for(const d of [0,30,45,60,90,120,135,150,180,210,225,240,270,300,315,330]){const [x,y]=P(d,r);s+=`<circle class="tick" cx="${f(x)}" cy="${f(y)}" r="2.6"/>`}
+ if(ad>0){const ar=ad>=360?Math.sign(deg)*352:deg,rr=26,[x,y]=P(ar,rr);s+=`<path class="arc" marker-end="url(#ah)" d="M${cx+rr} ${cy}A${rr} ${rr} 0 ${Math.abs(ar)>180?1:0} ${deg>0?0:1} ${f(x)} ${f(y)}"/>`}
+ const [tx,ty]=P(deg,r);s+=`<line class="ray" x1="${cx}" y1="${cy}" x2="${f(tx)}" y2="${f(ty)}"/><circle class="pt" cx="${f(tx)}" cy="${f(ty)}" r="6"/>`;
+ const c=Math.cos(deg*Math.PI/180),sn=Math.sin(deg*Math.PI/180),[lx,ly]=P(deg,r+16);
+ const anc=c>.3?'start':c<-.3?'end':'middle',dy=sn>.3?-4:sn<-.3?14:5;
+ return s+`<text class="lab" x="${f(lx)}" y="${f(ly+dy)}" text-anchor="${anc}">${esc(label)}</text></svg>`}
+
+/* ---------- multiple choice: every possible value, fixed positions ---------- */
+function renderMC(){
+ $('answer').innerHTML=`<div class="mc">${GRID.map((o,i)=>`<button class="opt" data-i="${i}" aria-label="${o.k}">${o.html}</button>`).join('')}</div>`;
+ $('answer').querySelectorAll('.opt').forEach(b=>b.addEventListener('click',()=>{b.blur();chooseMC(+b.dataset.i)}));
+}
+function chooseMC(i){
+ if(phase!=='ask')return;
+ const ok=GRID[i]===q.ans;
+ $('answer').querySelectorAll('.opt').forEach((b,j)=>{b.disabled=true;if(GRID[j]===q.ans)b.classList.add('right');else if(j===i)b.classList.add('wrong');else b.classList.add('dim')});
+ grade(ok);
+}
+
+/* ---------- typed answer: Desmos-style editor ---------- */
+let root,cur;
+const newRow=owner=>({items:[],owner});
+function resetEd(){root=newRow(null);cur={row:root,i:0}}
+function ins(n){n.parent=cur.row;cur.row.items.splice(cur.i,0,n);cur.i++}
+function typeChar(ch){
+ ins({t:'c',ch});const it=cur.row.items;
+ if(cur.i>=4&&it.slice(cur.i-4,cur.i).map(n=>n.t==='c'?n.ch:'#').join('')==='sqrt'){it.splice(cur.i-4,4);cur.i-=4;addSqrt()}
+}
+function addSqrt(){const n={t:'sqrt'};n.body=newRow(n);ins(n);cur={row:n.body,i:0}}
+function addFrac(){
+ const o=cur.row.owner;
+ if(o&&o.t==='sqrt'&&cur.i===cur.row.items.length&&cur.row.items.length)stepOut();
+ const it=cur.row.items;let j=cur.i;
+ while(j>0){const p=it[j-1];if(p.t==='c'&&(p.ch==='+'||p.ch==='-'))break;j--}
+ const taken=it.splice(j,cur.i-j);cur.i=j;
+ const n={t:'frac'};n.num=newRow(n);n.den=newRow(n);taken.forEach(x=>x.parent=n.num);n.num.items=taken;ins(n);
+ cur={row:taken.length?n.den:n.num,i:0};
+}
+function stepOut(){const o=cur.row.owner;if(!o)return;
+ if(o.t==='frac'&&cur.row===o.num){cur={row:o.den,i:0};return}
+ cur={row:o.parent,i:o.parent.items.indexOf(o)+1}}
+function right(){if(cur.i<cur.row.items.length){const n=cur.row.items[cur.i];if(n.t==='c')cur.i++;else cur={row:n.t==='sqrt'?n.body:n.num,i:0}}else stepOut()}
+function left(){
+ if(cur.i>0){const n=cur.row.items[cur.i-1];if(n.t==='c')cur.i--;else{const r=n.t==='sqrt'?n.body:n.den;cur={row:r,i:r.items.length}}return}
+ const o=cur.row.owner;if(!o)return;
+ if(o.t==='frac'&&cur.row===o.den){cur={row:o.num,i:o.num.items.length};return}
+ cur={row:o.parent,i:o.parent.items.indexOf(o)}}
+function upDown(){const o=cur.row.owner;if(o&&o.t==='frac'){const r=cur.row===o.num?o.den:o.num;cur={row:r,i:Math.min(cur.i,r.items.length)}}}
+function back(){
+ if(cur.i>0){const n=cur.row.items[cur.i-1];
+  if(n.t==='c'||(n.t==='sqrt'&&!n.body.items.length)||(n.t==='frac'&&!n.num.items.length&&!n.den.items.length)){cur.row.items.splice(cur.i-1,1);cur.i--}
+  else{const r=n.t==='sqrt'?n.body:n.den;cur={row:r,i:r.items.length}}return}
+ const o=cur.row.owner;if(!o)return;
+ const pr=o.parent,idx=pr.items.indexOf(o);let items,caret=idx;
+ if(o.t==='sqrt')items=o.body.items;else{items=o.num.items.concat(o.den.items);if(cur.row===o.den)caret+=o.num.items.length}
+ items.forEach(x=>x.parent=pr);pr.items.splice(idx,1,...items);cur={row:pr,i:caret}}
+function rRow(row,live){
+ let h='';const it=row.items;
+ for(let i=0;i<=it.length;i++){if(live&&cur.row===row&&cur.i===i)h+='<span class="caret"></span>';if(i<it.length)h+=rNode(it[i],live)}
+ if(!it.length&&!(live&&cur.row===row))h+='<span class="ph"></span>';return h}
+function rNode(n,live){
+ if(n.t==='sqrt')return sq(rRow(n.body,live));
+ if(n.t==='frac')return frac(rRow(n.num,live),rRow(n.den,live));
+ if(n.ch==='-')return `<span class="op">${MINUS}</span>`;
+ if(n.ch==='+')return '<span class="op">+</span>';
+ if(n.ch==='*')return '<span class="op">·</span>';
+ return `<span class="ch${/[a-z]/.test(n.ch)?' v':''}">${esc(n.ch)}</span>`}
+const letters=row=>row.items.map(n=>n.t==='c'?n.ch:'#').join('');
+function evalRow(row){
+ const T=row.items;let p=0;
+ const isOp=(n,c)=>n&&n.t==='c'&&n.ch===c;
+ const isNum=n=>n&&n.t==='c'&&/[0-9.]/.test(n.ch);
+ function factor(){const n=T[p];if(!n)return NaN;
+  if(n.t==='sqrt'){p++;const b=evalRow(n.body);return b<0?NaN:Math.sqrt(b)}
+  if(n.t==='frac'){p++;return evalRow(n.num)/evalRow(n.den)}
+  if(isNum(n)){let s='';while(isNum(T[p]))s+=T[p++].ch;return (s.split('.').length>2||s==='.')?NaN:parseFloat(s)}
+  return NaN}
+ function term(){let v=factor();while(p<T.length){const n=T[p];if(isOp(n,'*')){p++;v*=factor()}else if(isNum(n)||n.t!=='c')v*=factor();else break}return v}
+ function signed(){if(isOp(T[p],'-')){p++;return -signed()}if(isOp(T[p],'+')){p++;return signed()}return term()}
+ let v=signed();
+ while(p<T.length&&(isOp(T[p],'+')||isOp(T[p],'-'))){const op=T[p++].ch,r=signed();v=op==='+'?v+r:v-r}
+ return p<T.length?NaN:v}
+const UW=new Set(['u','und','undef','undefined','dne','none','n','na']);
+function renderEd(){
+ const ed=$('ed');if(!ed)return;
+ const empty=!root.items.length&&cur.row===root;
+ ed.innerHTML=rRow(root,phase==='ask')+(empty&&phase==='ask'?'<span class="hint">&nbsp;type your answer</span>':'');
+}
+function renderTyped(){
+ resetEd();
+ const K=[['7','7'],['8','8'],['9','9'],['frac','<span class="w">a/b</span>'],['bs','<span class="w">⌫</span>'],
+  ['4','4'],['5','5'],['6','6'],['sqrt','√'],['left','<span class="w">←</span>'],
+  ['1','1'],['2','2'],['3','3'],['-',MINUS],['right','<span class="w">→</span>'],
+  ['0','0'],['undef','<span class="w">undefined</span>','u'],['enter','Check','go']];
+ $('answer').innerHTML=`<div class="ed" id="ed"></div><div class="pad">${K.map(([k,l,c])=>`<button data-k="${k}"${c?` class="${c}"`:''} aria-label="${k}">${l}</button>`).join('')}</div>`;
+ $('answer').querySelectorAll('.pad button').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();padKey(b.dataset.k)}));
+ renderEd();
+}
+function padKey(k){
+ if(phase==='review'){if(k==='enter')newQuestion();return}
+ if(k==='enter')return submitTyped();
+ if(k==='undef')return gradeTyped(null);
+ ({frac:addFrac,sqrt:addSqrt,bs:back,left,right}[k]||(()=>typeChar(k)))();renderEd();
+}
+function submitTyped(){
+ if(!root.items.length)return bump();
+ if(UW.has(letters(root)))return gradeTyped(null);
+ const v=evalRow(root);if(!isFinite(v))return bump('Couldn’t read that. Check for empty boxes.');
+ gradeTyped(v);
+}
+function bump(msg){const ed=$('ed');ed.classList.remove('shake');void ed.offsetWidth;ed.classList.add('shake');if(msg)$('feedback').innerHTML=`<span class="msg">${msg}</span>`}
+function gradeTyped(v){
+ const a=q.ans,ok=a.v===null?v===null:(v!==null&&Math.abs(v-a.v)<1e-9);
+ const ed=$('ed');phase='review';
+ if(v===null)ed.innerHTML=UNDEF.html;else renderEd();
+ ed.classList.add(ok?'ok':'bad');
+ grade(ok);
+}
+
+/* ---------- grading: always wait for Enter ---------- */
+function grade(ok){
+ phase='review';
+ W[q.key]=ok?Math.max(1,(W[q.key]||1)*.5):Math.min(12,(W[q.key]||1)*3+1);
+ $('feedback').innerHTML=(ok?'<span class="yes">Correct</span>':`<span class="no">Not quite.</span><span class="m">${qHTML()} <span class="eq">=</span> ${q.ans.html}</span>`)+'<button class="next" id="next">Next ↵</button>';
+ $('next').addEventListener('click',newQuestion);
+}
+
+/* ---------- keyboard ---------- */
+document.addEventListener('keydown',e=>{
+ if(e.metaKey||e.ctrlKey||e.altKey)return;
+ const k=e.key;
+ if(phase==='review'){if(k==='Enter'||k===' '){e.preventDefault();newQuestion()}return}
+ if(S.answer==='mc')return;
+ if(k==='Enter'){e.preventDefault();return submitTyped()}
+ if(k==='Backspace')back();
+ else if(k==='ArrowLeft')left();
+ else if(k==='ArrowRight'||k===' '||k==='Tab')right();
+ else if(k==='ArrowUp'||k==='ArrowDown')upDown();
+ else if(k==='Escape')resetEd();
+ else if(k==='/')addFrac();
+ else if(/^[0-9.+\-*]$/.test(k))typeChar(k);
+ else if(/^[a-zA-Z]$/.test(k))typeChar(k.toLowerCase());
+ else return;
+ e.preventDefault();renderEd();
+});
+
+syncSettings();newQuestion();
+}
+</script>
+</body>
+</html>
