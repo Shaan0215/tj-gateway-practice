@@ -6,6 +6,7 @@
 <title>TJ Gateway Practice</title>
 <meta name="claude:search" content="An endless drill for memorizing exact trig values on the unit circle. Pick degrees or radians, positive or negative angles, and any of sin, cos, tan, csc, sec and cot, then answer from a grid of every possible value or by typing with a Desmos-style math keyboard. Shows the angle on a unit circle sketch on graph paper.">
 <meta name="author" content="Shaan Shanmugam">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('trigdrill.theme')==='dark'?'dark':'light'}catch(e){document.documentElement.dataset.theme='light'}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
 <style>
@@ -40,15 +41,33 @@ header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12p
 h1{font-size:34px;line-height:1.05;margin:0;font-weight:800;letter-spacing:-.01em}
 .stats{display:flex;gap:6px 16px;flex-wrap:wrap;color:var(--mute);font-size:14px;margin-left:auto}
 .stats[hidden]{display:none}
-.stats:not([hidden])+.ghost{margin-left:0}
+.hright{margin-left:auto;display:flex;align-items:center;gap:10px}
+.stats:not([hidden])+.hright{margin-left:0}
+.theme{position:relative;width:66px;height:36px;border-radius:999px;border:1px solid var(--line);padding:0;background:linear-gradient(135deg,#bfe0ff,#eaf4ff);overflow:hidden;transition:background .45s,border-color .45s;flex:none}
+.theme::before,.theme::after{content:"";position:absolute;border-radius:50%;background:#fff;opacity:0;transition:opacity .45s,transform .45s}
+.theme::before{width:3px;height:3px;left:13px;top:10px;box-shadow:9px 9px 0 -.5px #fff,2px 16px 0 -1px #fff;transform:translateY(6px)}
+.theme::after{width:2px;height:2px;left:24px;top:7px;transform:translateY(6px)}
+.theme[aria-checked=true]{background:linear-gradient(135deg,#0d1530,#283a6b);border-color:#34406a}
+.theme[aria-checked=true]::before,.theme[aria-checked=true]::after{opacity:.9;transform:none}
+.knob{position:absolute;top:4px;left:4px;width:26px;height:26px;border-radius:50%;background:#ffd23f;box-shadow:0 1px 4px rgba(0,0,0,.25);transition:transform .45s cubic-bezier(.5,1.6,.5,1),background .45s;display:grid;place-items:center}
+.theme[aria-checked=true] .knob{transform:translateX(30px) rotate(360deg);background:#e7ecf7}
+.knob svg{position:absolute;width:16px;height:16px;transition:opacity .3s,transform .45s}
+.knob .sun{color:#b86b00}
+.knob .moon{color:#4a5a86;opacity:0;transform:scale(.4)}
+.theme[aria-checked=true] .sun{opacity:0;transform:scale(.4)}
+.theme[aria-checked=true] .moon{opacity:1;transform:none}
+body,.card,.settings,.opt,.opts button,.ghost{transition:background-color .35s,color .35s,border-color .35s}
 .stats b{color:var(--ink);font-variant-numeric:tabular-nums}
 .stats button{background:none;border:0;padding:0;color:var(--mute);text-decoration:underline;font-size:13px}
-.ghost{margin-left:auto;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 14px;min-height:40px;font-weight:600;font-size:14px}
+.ghost{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 14px;min-height:40px;font-weight:600;font-size:14px}
 </style>
 <header>
   <h1>TJ Gateway Practice</h1>
   <div class="stats" id="stats" hidden></div>
-  <button class="ghost" id="toggleSet" aria-expanded="true">Settings</button>
+  <div class="hright">
+    <button class="theme" id="theme" role="switch" aria-checked="false" aria-label="Dark mode"><span class="knob"><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2" fill="currentColor" stroke="none"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg><svg class="moon" viewBox="0 0 24 24" fill="currentColor"><path d="M20.5 14.6A8.6 8.6 0 0 1 9.4 3.5a8.6 8.6 0 1 0 11.1 11.1z"/></svg></span></button>
+    <button class="ghost" id="toggleSet" aria-expanded="true">Settings</button>
+  </div>
 </header>
 
 <style>
@@ -310,6 +329,11 @@ document.querySelectorAll('.opts').forEach(g=>g.addEventListener('click',e=>{
  if(G.run)stopGame();
  newQuestion();
 }));
+/* light/dark switch, kept apart from the drill settings; light by default */
+const themeBtn=$('theme');
+function applyTheme(t){document.documentElement.dataset.theme=t;themeBtn.setAttribute('aria-checked',t==='dark')}
+applyTheme(document.documentElement.dataset.theme==='dark'?'dark':'light');
+themeBtn.addEventListener('click',e=>{const t=document.documentElement.dataset.theme==='dark'?'light':'dark';applyTheme(t);try{localStorage.setItem('trigdrill.theme',t)}catch(err){}e.currentTarget.blur()});
 const setOpen=load('trigdrill.setOpen',true);
 $('settings').hidden=!setOpen;$('toggleSet').setAttribute('aria-expanded',setOpen);
 $('toggleSet').addEventListener('click',e=>{const s=$('settings');s.hidden=!s.hidden;e.currentTarget.setAttribute('aria-expanded',!s.hidden);save('trigdrill.setOpen',!s.hidden);e.currentTarget.blur()});
