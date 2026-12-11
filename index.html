@@ -38,10 +38,16 @@ button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 <style>
 header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
 h1{font-size:34px;line-height:1.05;margin:0;font-weight:800;letter-spacing:-.01em}
+.stats{display:flex;gap:6px 16px;flex-wrap:wrap;color:var(--mute);font-size:14px;margin-left:auto}
+.stats[hidden]{display:none}
+.stats:not([hidden])+.ghost{margin-left:0}
+.stats b{color:var(--ink);font-variant-numeric:tabular-nums}
+.stats button{background:none;border:0;padding:0;color:var(--mute);text-decoration:underline;font-size:13px}
 .ghost{margin-left:auto;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 14px;min-height:40px;font-weight:600;font-size:14px}
 </style>
 <header>
   <h1>TJ Gateway Practice</h1>
+  <div class="stats" id="stats" hidden></div>
   <button class="ghost" id="toggleSet" aria-expanded="true">Settings</button>
 </header>
 
@@ -62,6 +68,7 @@ h1{font-size:34px;line-height:1.05;margin:0;font-weight:800;letter-spacing:-.01e
   <div><div class="lbl">Units</div><div class="opts" data-key="units"><button data-v="deg">Degrees</button><button data-v="rad">Radians</button></div></div>
   <div><div class="lbl">Angle sign</div><div class="opts" data-key="signs"><button data-v="pos">Positive</button><button data-v="neg">Negative</button></div></div>
   <div><div class="lbl">Angles</div><div class="opts" data-key="range" data-one><button data-v="full">Full circle (0 to 360°)</button><button data-v="q1">0 to 90° only</button></div></div>
+  <div><div class="lbl">Stats</div><div class="opts" data-key="stats" data-one><button data-v="on">On</button><button data-v="off">Off</button></div></div>
   <div><div class="lbl">Functions</div><div class="opts fn" data-key="funcs"><button data-v="sin">sin</button><button data-v="cos">cos</button><button data-v="tan">tan</button><button data-v="csc">csc</button><button data-v="sec">sec</button><button data-v="cot">cot</button></div></div>
   <p class="note">Missed questions come back more often. Settings are remembered on this device.</p>
 </section>
@@ -171,11 +178,27 @@ function trig(fn,deg){const r=deg*Math.PI/180,z=x=>Math.abs(x)<1e-9?0:x,s=z(Math
  return {sin:s,cos:c,tan:c===0?null:s/c,cot:s===0?null:c/s,sec:c===0?null:1/c,csc:s===0?null:1/s}[fn]}
 
 /* ---------- settings ---------- */
-const DEF={answer:'mc',display:'circle',units:{deg:true,rad:true},signs:{pos:true,neg:false},range:'full',funcs:{sin:true,cos:true,tan:true,csc:false,sec:false,cot:false}};
+const DEF={answer:'mc',display:'circle',stats:'off',units:{deg:true,rad:true},signs:{pos:true,neg:false},range:'full',funcs:{sin:true,cos:true,tan:true,csc:false,sec:false,cot:false}};
 const ld=load('trigdrill.settings',{});
 const S={...DEF,...ld,units:{...DEF.units,...(ld.units||{})},signs:{...DEF.signs,...(ld.signs||{})},funcs:{...DEF.funcs,...(ld.funcs||{})}};
 const W={};
-let q=null,phase='ask',lastKey='';
+let q=null,phase='ask',lastKey='',t0=0;
+
+/* ---------- optional stats (off by default) ---------- */
+const st={right:0,total:0,streak:0,best:load('trigdrill.best',0),times:[]};
+function renderStats(){
+ const el=$('stats');el.hidden=S.stats!=='on';if(el.hidden)return;
+ const acc=st.total?Math.round(100*st.right/st.total)+'%':'–';
+ const avg=st.times.length?(st.times.reduce((a,b)=>a+b,0)/st.times.length/1000).toFixed(1)+'s':'–';
+ el.innerHTML=`<span>Streak <b>${st.streak}</b></span><span>Best <b>${st.best}</b></span><span><b>${st.right}</b>/${st.total} <b>${acc}</b></span><span>Avg <b>${avg}</b></span><button id="resetStats">Reset</button>`;
+ $('resetStats').addEventListener('click',e=>{Object.assign(st,{right:0,total:0,streak:0,best:0,times:[]});save('trigdrill.best',0);renderStats();e.currentTarget.blur()});
+}
+function record(ok){
+ st.total++;
+ if(ok){st.right++;st.streak++;st.times.push(performance.now()-t0);if(st.times.length>30)st.times.shift();if(st.streak>st.best){st.best=st.streak;save('trigdrill.best',st.best)}}
+ else st.streak=0;
+ renderStats();
+}
 
 function syncSettings(){
  document.querySelectorAll('.opts').forEach(g=>{const key=g.dataset.key;g.querySelectorAll('button').forEach(b=>{const on=g.hasAttribute('data-one')?S[key]===b.dataset.v:!!S[key][b.dataset.v];b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)})});
@@ -187,7 +210,7 @@ document.querySelectorAll('.opts').forEach(g=>g.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;const key=g.dataset.key,v=b.dataset.v;b.blur();
  if(g.hasAttribute('data-one')){if(S[key]===v)return;S[key]=v}
  else{const o=S[key];if(o[v]&&Object.values(o).filter(Boolean).length===1){g.classList.remove('shake');void g.offsetWidth;g.classList.add('shake');return}o[v]=!o[v]}
- save('trigdrill.settings',S);syncSettings();newQuestion();
+ save('trigdrill.settings',S);syncSettings();renderStats();if(key!=='stats')newQuestion();
 }));
 const setOpen=load('trigdrill.setOpen',true);
 $('settings').hidden=!setOpen;$('toggleSet').setAttribute('aria-expanded',setOpen);
@@ -219,6 +242,7 @@ function newQuestion(){
  $('question').innerHTML=qHTML();
  $('feedback').innerHTML='';
  if(S.answer==='mc')renderMC();else renderTyped();
+ t0=performance.now();
 }
 const qHTML=()=>{const b=q.ang.big?' big':'';return `<span class="fn">${q.fn}</span><span class="par${b}">(</span>${q.ang.html}<span class="par${b}">)</span>`};
 
@@ -351,7 +375,7 @@ function gradeTyped(v){
 
 /* ---------- grading: always wait for Enter ---------- */
 function grade(ok){
- phase='review';
+ phase='review';record(ok);
  W[q.key]=ok?Math.max(1,(W[q.key]||1)*.5):Math.min(12,(W[q.key]||1)*3+1);
  $('feedback').innerHTML=(ok?'<span class="yes">Correct</span>':`<span class="no">Not quite.</span><span class="m">${qHTML()} <span class="eq">=</span> ${q.ans.html}</span>`)+'<button class="next" id="next">Next ↵</button>';
  $('next').addEventListener('click',newQuestion);
@@ -376,7 +400,7 @@ document.addEventListener('keydown',e=>{
  e.preventDefault();renderEd();
 });
 
-syncSettings();newQuestion();
+syncSettings();renderStats();newQuestion();
 }
 </script>
 </body>

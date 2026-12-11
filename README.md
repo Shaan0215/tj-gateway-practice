@@ -11,5 +11,6 @@ A single-page drill for memorizing exact trig values on the unit circle. Open `i
 - **Type it:** Desmos-style math input (`sqrt` makes √, `/` makes a fraction, `u` for undefined). Any equivalent form is accepted, so 1/√2 and √2/2 both count
 - **Unit circle view:** shows the angle swept and shaded on the circle, or switch to question-only
 - **Endless:** questions you miss come back more often
+- **Stats (optional):** streak, best, accuracy and average time, off by default
 
 Made by Shaan Shanmugam.
